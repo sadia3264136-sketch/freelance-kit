@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FreelanceKit — AI Freelancer Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0c0f1a;--bg2:#111827;--card:#161d2e;--card2:#1e2840;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+  --text:#f0f4ff;--text2:#8b95b0;
+  --accent:#4f8eff;--accent2:#7c3aed;
+  --green:#22c55e;--yellow:#f59e0b;--red:#ef4444;
+  --shadow:0 8px 32px rgba(0,0,0,0.4);--radius:14px;--sidebar:260px;
+}
+[data-theme="light"]{
+  --bg:#f4f6fb;--bg2:#eaecf5;--card:#ffffff;--card2:#f0f2fa;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.15);
+  --text:#0f172a;--text2:#64748b;--shadow:0 8px 32px rgba(0,0,0,0.1);
+}
+body{background:var(--bg);color:var(--text);font-family:'Instrument Sans',sans-serif;min-height:100vh;transition:all 0.3s;}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;}
+a{color:var(--accent);}
+.layout{display:flex;min-height:100vh;}
+.sidebar{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;z-index:100;display:flex;flex-direction:column;overflow-y:auto;transition:transform 0.3s,background 0.3s;}
+.sidebar-header{padding:24px 16px 16px;border-bottom:1px solid var(--border);}
+.logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-sub{font-size:10px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.nav-section-title{padding:16px 16px 6px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text2);font-weight:600;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 14px;margin:1px 8px;border-radius:10px;cursor:pointer;font-size:13.5px;color:var(--text2);transition:all 0.2s;border:1px solid transparent;}
+.nav-item:hover{background:var(--card);color:var(--text);}
+.nav-item.active{background:linear-gradient(135deg,rgba(79,142,255,0.15),rgba(124,58,237,0.15));border-color:rgba(79,142,255,0.25);color:var(--accent);font-weight:500;}
+.nav-item .ni{font-size:16px;width:20px;text-align:center;}
+.main{margin-left:var(--sidebar);flex:1;padding:32px;min-height:100vh;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;}
+.topbar-right{display:flex;gap:10px;align-items:center;}
+.theme-btn{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 16px;border-radius:10px;cursor:pointer;font-size:13px;transition:all 0.2s;font-family:'Instrument Sans',sans-serif;}
+.theme-btn:hover{border-color:var(--accent);}
+.hamburger{display:none;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer;font-size:18px;}
+.page{display:none;}.page.active{display:block;}
+.hero{background:linear-gradient(135deg,rgba(79,142,255,0.1),rgba(124,58,237,0.1));border:1px solid rgba(79,142,255,0.2);border-radius:20px;padding:40px;margin-bottom:32px;text-align:center;}
+.hero h1{font-size:clamp(28px,4vw,42px);font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px;}
+.hero p{color:var(--text2);font-size:16px;max-width:500px;margin:0 auto 24px;}
+.stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 24px;text-align:center;}
+.stat-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-label{font-size:12px;color:var(--text2);margin-top:2px;}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:32px;}
+.tool-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;cursor:pointer;transition:all 0.2s;}
+.tool-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow);}
+.tool-card .tc-icon{font-size:28px;margin-bottom:10px;}
+.tool-card .tc-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;margin-bottom:4px;}
+.tool-card .tc-desc{font-size:12px;color:var(--text2);}
+.tool-container{max-width:800px;}
+.tool-header{margin-bottom:28px;}
+.tool-header h2{font-size:24px;font-weight:700;}
+.tool-header p{color:var(--text2);margin-top:4px;font-size:14px;}
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px;}
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;}
+.form-group input,.form-group textarea,.form-group select{width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);padding:10px 14px;border-radius:10px;font-size:14px;font-family:'Instrument Sans',sans-serif;transition:border-color 0.2s;outline:none;}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent);}
+.form-group textarea{resize:vertical;min-height:100px;}
+.char-count{font-size:11px;color:var(--text2);text-align:right;margin-top:3px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.btn{padding:10px 20px;border-radius:10px;border:none;cursor:pointer;font-size:14px;font-family:'Instrument Sans',sans-serif;font-weight:500;transition:all 0.2s;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;}
+.btn-primary:hover{opacity:0.9;transform:translateY(-1px);}
+.btn-secondary{background:var(--card2);color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{border-color:var(--accent);}
+.btn-sm{padding:7px 14px;font-size:13px;}
+.btn-group{display:flex;gap:10px;flex-wrap:wrap;}
+.output-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-top:20px;display:none;}
+.output-card.show{display:block;}
+.output-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.output-header h3{font-size:16px;font-weight:600;}
+.output-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.output-text{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;max-height:500px;overflow-y:auto;}
+.word-count{font-size:12px;color:var(--text2);margin-top:8px;}
+.loading{display:none;text-align:center;padding:30px;}
+.loading.show{display:block;}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 12px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:14px;display:flex;align-items:center;gap:8px;animation:slideIn 0.3s ease;box-shadow:var(--shadow);max-width:300px;}
+.toast.success{border-color:var(--green);}
+.toast.error{border-color:var(--red);}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.history-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:12px;}
+.history-item-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.history-tool{font-size:12px;background:rgba(79,142,255,0.15);color:var(--accent);padding:3px 10px;border-radius:20px;}
+.history-date{font-size:12px;color:var(--text2);}
+.history-preview{font-size:13px;color:var(--text2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.history-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-state .es-icon{font-size:48px;margin-bottom:16px;}
+.empty-state h3{font-size:18px;font-weight:600;margin-bottom:8px;}
+.empty-state p{color:var(--text2);font-size:14px;}
+.settings-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px;max-width:600px;}
+.settings-section h3{font-size:16px;font-weight:600;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.setting-row:last-child{border-bottom:none;}
+.setting-info h4{font-size:14px;font-weight:500;}
+.setting-info p{font-size:12px;color:var(--text2);margin-top:2px;}
+.toggle{position:relative;width:44px;height:24px;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:var(--border2);border-radius:24px;cursor:pointer;transition:0.3s;}
+.toggle-slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:white;border-radius:50%;transition:0.3s;}
+.toggle input:checked+.toggle-slider{background:var(--accent);}
+.toggle input:checked+.toggle-slider:before{transform:translateX(20px);}
+.api-key-row{display:flex;gap:8px;margin-top:12px;}
+.api-key-row input{flex:1;background:var(--bg);border:1px solid var(--border2);color:var(--text);padding:10px 14px;border-radius:10px;font-size:14px;font-family:'Instrument Sans',sans-serif;outline:none;}
+.invoice-items{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.invoice-item{display:grid;grid-template-columns:1fr 70px 100px 32px;gap:8px;align-items:center;}
+.invoice-item input{padding:8px 12px;background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:8px;font-size:13px;font-family:'Instrument Sans',sans-serif;outline:none;width:100%;}
+.remove-item{background:none;border:none;color:var(--red);cursor:pointer;font-size:18px;padding:0;}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;padding:16px;}
+  .hamburger{display:block;}
+  .form-row{grid-template-columns:1fr;}
+  .tools-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+  .invoice-item{grid-template-columns:1fr 50px 80px 32px;}
+}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
+.overlay.show{display:block;}
+</style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">FreelanceKit</div>
+    <div class="logo-sub">AI Freelancer Suite</div>
+  </div>
+  <div class="nav-section-title">Main</div>
+  <div class="nav-item active" onclick="showPage('home')" data-page="home"><span class="ni">🏠</span>Home</div>
+  <div class="nav-section-title">Proposals & Pitches</div>
+  <div class="nav-item" onclick="showPage('upwork')" data-page="upwork"><span class="ni">📝</span>Upwork Proposal</div>
+  <div class="nav-item" onclick="showPage('fiverr')" data-page="fiverr"><span class="ni">⭐</span>Fiverr Gig Writer</div>
+  <div class="nav-item" onclick="showPage('coldpitch')" data-page="coldpitch"><span class="ni">📨</span>Cold Pitch</div>
+  <div class="nav-item" onclick="showPage('proposalscore')" data-page="proposalscore"><span class="ni">✅</span>Proposal Scorer</div>
+  <div class="nav-section-title">Documents</div>
+  <div class="nav-item" onclick="showPage('contract')" data-page="contract"><span class="ni">📄</span>Contract Maker</div>
+  <div class="nav-item" onclick="showPage('invoice')" data-page="invoice"><span class="ni">🧾</span>Invoice Generator</div>
+  <div class="nav-item" onclick="showPage('scope')" data-page="scope"><span class="ni">📋</span>Project Scope</div>
+  <div class="nav-section-title">Money Tools</div>
+  <div class="nav-item" onclick="showPage('bidcalc')" data-page="bidcalc"><span class="ni">💰</span>Bid Calculator</div>
+  <div class="nav-item" onclick="showPage('ratecalc')" data-page="ratecalc"><span class="ni">📊</span>Rate Calculator</div>
+  <div class="nav-section-title">Profile & Brand</div>
+  <div class="nav-item" onclick="showPage('bio')" data-page="bio"><span class="ni">👤</span>Portfolio Bio</div>
+  <div class="nav-item" onclick="showPage('linkedin')" data-page="linkedin"><span class="ni">💼</span>LinkedIn Generator</div>
+  <div class="nav-item" onclick="showPage('niche')" data-page="niche"><span class="ni">🎯</span>Niche Finder</div>
+  <div class="nav-section-title">Communication</div>
+  <div class="nav-item" onclick="showPage('followup')" data-page="followup"><span class="ni">📧</span>Follow-up Email</div>
+  <div class="nav-item" onclick="showPage('review')" data-page="review"><span class="ni">💬</span>Review Responder</div>
+  <div class="nav-item" onclick="showPage('rejection')" data-page="rejection"><span class="ni">🔄</span>Rejection Handler</div>
+  <div class="nav-section-title">More</div>
+  <div class="nav-item" onclick="showPage('history')" data-page="history"><span class="ni">📚</span>History</div>
+  <div class="nav-item" onclick="showPage('favorites')" data-page="favorites"><span class="ni">⭐</span>Favorites</div>
+  <div class="nav-item" onclick="showPage('settings')" data-page="settings"><span class="ni">⚙️</span>Settings</div>
+</nav>
+
+<main class="main">
+  <div class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-right">
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <h1>FreelanceKit</h1>
+      <p>Your AI-powered assistant for everything freelancing. 15 professional tools, completely free.</p>
+      <div class="stats">
+        <div class="stat"><div class="stat-num">15</div><div class="stat-label">AI Tools</div></div>
+        <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Free</div></div>
+        <div class="stat"><div class="stat-num">⚡</div><div class="stat-label">Groq AI</div></div>
+      </div>
+    </div>
+    <h3 style="font-size:18px;font-family:'Syne',sans-serif;margin-bottom:16px;">All Tools</h3>
+    <div class="tools-grid">
+      <div class="tool-card" onclick="showPage('upwork')"><div class="tc-icon">📝</div><div class="tc-name">Upwork Proposal</div><div class="tc-desc">Win more jobs</div></div>
+      <div class="tool-card" onclick="showPage('fiverr')"><div class="tc-icon">⭐</div><div class="tc-name">Fiverr Gig Writer</div><div class="tc-desc">Rank higher</div></div>
+      <div class="tool-card" onclick="showPage('coldpitch')"><div class="tc-icon">📨</div><div class="tc-name">Cold Pitch</div><div class="tc-desc">Get new clients</div></div>
+      <div class="tool-card" onclick="showPage('proposalscore')"><div class="tc-icon">✅</div><div class="tc-name">Proposal Scorer</div><div class="tc-desc">Improve proposals</div></div>
+      <div class="tool-card" onclick="showPage('contract')"><div class="tc-icon">📄</div><div class="tc-name">Contract Maker</div><div class="tc-desc">Professional contracts</div></div>
+      <div class="tool-card" onclick="showPage('invoice')"><div class="tc-icon">🧾</div><div class="tc-name">Invoice Generator</div><div class="tc-desc">PKR &amp; USD</div></div>
+      <div class="tool-card" onclick="showPage('scope')"><div class="tc-icon">📋</div><div class="tc-name">Project Scope</div><div class="tc-desc">Clear deliverables</div></div>
+      <div class="tool-card" onclick="showPage('bidcalc')"><div class="tc-icon">💰</div><div class="tc-name">Bid Calculator</div><div class="tc-desc">Price right</div></div>
+      <div class="tool-card" onclick="showPage('ratecalc')"><div class="tc-icon">📊</div><div class="tc-name">Rate Calculator</div><div class="tc-desc">Know your worth</div></div>
+      <div class="tool-card" onclick="showPage('bio')"><div class="tc-icon">👤</div><div class="tc-name">Portfolio Bio</div><div class="tc-desc">Stand out</div></div>
+      <div class="tool-card" onclick="showPage('linkedin')"><div class="tc-icon">💼</div><div class="tc-name">LinkedIn Generator</div><div class="tc-desc">Get noticed</div></div>
+      <div class="tool-card" onclick="showPage('niche')"><div class="tc-icon">🎯</div><div class="tc-name">Niche Finder</div><div class="tc-desc">Find your market</div></div>
+      <div class="tool-card" onclick="showPage('followup')"><div class="tc-icon">📧</div><div class="tc-name">Follow-up Email</div><div class="tc-desc">Stay in touch</div></div>
+      <div class="tool-card" onclick="showPage('review')"><div class="tc-icon">💬</div><div class="tc-name">Review Responder</div><div class="tc-desc">Handle feedback</div></div>
+      <div class="tool-card" onclick="showPage('rejection')"><div class="tc-icon">🔄</div><div class="tc-name">Rejection Handler</div><div class="tc-desc">Bounce back</div></div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;">
+      <h3 style="font-size:16px;font-family:'Syne',sans-serif;margin-bottom:12px;">💡 Pro Tips</h3>
+      <p style="font-size:14px;color:var(--text2);line-height:1.7;">• Add your Groq API key in <strong style="color:var(--text);">Settings</strong> before using AI tools<br>• Use <strong style="color:var(--text);">Proposal Scorer</strong> to improve your existing proposals<br>• Save outputs to <strong style="color:var(--text);">Favorites</strong> for quick access later<br>• Use <strong style="color:var(--text);">Rate Calculator</strong> to never underprice yourself again</p>
+    </div>
+  </div>
+
+  <!-- UPWORK -->
+  <div class="page" id="page-upwork">
+    <div class="tool-container">
+      <div class="tool-header"><h2>📝 Upwork Proposal Generator</h2><p>Create winning proposals that get you hired</p></div>
+      <div class="form-card">
+        <div class="form-group"><label>Job Title</label><input type="text" id="uw-title" placeholder="e.g. React Developer needed for e-commerce site"/></div>
+        <div class="form-group"><label>Job Description</label><textarea id="uw-desc" placeholder="Paste the job description here..." oninput="updateCount(this,'uw-desc-count')"></textarea><div class="char-count" id="uw-desc-count">0 chars</div></div>
+        <div class="form-row">
+          <div class="form-group"><label>Your Skills</label><input type="text" id="uw-skills" placeholder="React, Node.js, MongoDB..."/></div>
+          <div class="form-group"><label>Years of Experience</label><input type="number" id="uw-exp" placeholder="3" min="0"/></div>
+        </div>
+        <div class="form-group"><label>Tone</label><select id="uw-tone"><option>Professional</option><option>Friendly</option><option>Bold</option><option>Convincing</option></select></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="generateTool('upwork')">⚡ Generate Proposal</button><button class="btn btn-secondary" onclick="clearForm('upwork')">🗑️ Clear</button></div>
+      </div>
+      <div class="loading" id="loading-upwork"><div class="spinner"></div><p style="color:var(--text2);">Generating your proposal...</p></div>
+      <div class="output-card" id="output-upwork">
+        <div class="output-header"><h3>Your Proposal</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('upwork')">📋 Copy</button><button class="btn btn-sm btn-secondary" onclick="downloadOutput('upwork','proposal')">⬇️ Download</button><button class="btn btn-sm btn-secondary" onclick="addFav('upwork')">⭐ Save</button></div></div>
+        <div class="output-text" id="output-text-upwork"></div>
+        <div class="word-count" id="wc-upwork"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIVERR -->
+  <div class="page" id="page-fiverr">
+    <div class="tool-container">
+      <div class="tool-header"><h2>⭐ Fiverr Gig Description Writer</h2><p>Create gig descriptions that rank and convert</p></div>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group"><label>Gig Category</label><input type="text" id="fv-category" placeholder="Web Development, Logo Design..."/></div>
+          <div class="form-group"><label>Your Skills</label><input type="text" id="fv-skills" placeholder="WordPress, Figma, Python..."/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Experience Level</label><select id="fv-level"><option>Beginner</option><option>Intermediate</option><option>Expert</option></select></div>
+          <div class="form-group"><label>Price Range</label><input type="text" id="fv-price" placeholder="$10 - $500"/></div>
+        </div>
+        <div class="form-group"><label>Your Unique Selling Point</label><textarea id="fv-usp" placeholder="What makes you different?" style="min-height:80px;"></textarea></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="generateTool('fiverr')">⚡ Generate Gig</button><button class="btn btn-secondary" onclick="clearForm('fiverr')">🗑️ Clear</button></div>
+      </div>
+      <div class="loading" id="loading-fiverr"><div class="spinner"></div><p style="color:var(--text2);">Writing your gig...</p></div>
+      <div class="output-card" id="output-fiverr">
+        <div class="output-header"><h3>Your Gig Description</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('fiverr')">📋 Copy</button><button class="btn btn-sm btn-secondary" onclick="downloadOutput('fiverr','gig-description')">⬇️ Download</button><button class="btn btn-sm btn-secondary" onclick="addFav('fiverr')">⭐ Save</button></div></div>
+        <div class="output-text" id="output-text-fiverr"></div>
+        <div class="word-count" id="wc-fiverr"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLD PITCH -->
+  <div class="page" id="page-coldpitch">
+    <div class="tool-container">
+      <div class="tool-header"><h2>📨 Cold Pitch Generator</h2><p>Reach out to potential clients effectively</p></div>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group"><label>Target Industry</label><input type="text" id="cp-industry" placeholder="SaaS, E-commerce, Healthcare..."/></div>
+          <div class="form-group"><label>Company Size</label><select id="cp-size"><option>Startup (1-10)</option><option>Small (11-50)</option><option>Medium (51-200)</option><option>Large (200+)</option></select></div>
+        </div>
+        <div class="form-group"><label>Your Service</label><input type="text" id="cp-service" placeholder="Web development, SEO, Content writing..."/></div>
+        <div class="form-group"><label>Your Best Result / Case Study</label><textarea id="cp-result" placeholder="e.g. Helped a SaaS company increase conversions by 40%" style="min-height:80px;"></textarea></div>
+        <div class="form-group"><label>Platform</label><select id="cp-platform"><option>Email</option><option>LinkedIn</option><option>Upwork</option></select></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="generateTool('coldpitch')">⚡ Generate Pitch</button><button class="btn btn-secondary" onclick="clearForm('coldpitch')">🗑️ Clear</button></div>
+      </div>
+      <div class="loading" id="loading-coldpitch"><div class="spinner"></div><p style="color:var(--text2);">Crafting your pitch...</p></div>
+      <div class="output-card" id="output-coldpitch">
+        <div class="output-header"><h3>Your Cold Pitch</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('coldpitch')">📋 Copy</button><button class="btn btn-sm btn-secondary" onclick="downloadOutput('coldpitch','cold-pitch')">⬇️ Download</button><button class="btn btn-sm btn-secondary" onclick="addFav('coldpitch')">⭐ Save</button></div></div>
+        <div class="output-text" id="output-text-coldpitch"></div>
+        <div class="word-count" id="wc-coldpitch"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROPOSAL SCORER -->
+  <div class="page" id="page-proposalscore">
+    <div class="tool-container">
+      <div class="tool-header"><h2>✅ Proposal Score Checker</h2><p>Get your proposal scored and improved by AI</p></div>
+      <div class="form-card">
+        <div class="form-group"><label>Paste Your Existing Proposal</label><textarea id="ps-proposal" placeholder="Paste your proposal here..." style="min-height:200px;" oninput="updateCount(this,'ps-count')"></textarea><div class="char-count" id="ps-count">0 chars</div></div>
+        <div class="form-group"><label>Job Type</label><input type="text" id="ps-jobtype" placeholder="Web development, Graphic design..."/></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="generateTool('proposalscore')">⚡ Analyze Proposal</button><button class="btn btn-secondary" onclick="clearForm('proposalscore')">🗑️ Clear</button></div>
+      </div>
+      <div class="loading" id="loading-proposalscore"><div class="spinner"></div><p style="color:var(--text2);">Analyzing your proposal...</p></div>
+      <div class="output-card" id="output-proposalscore">
+        <div class="output-header"><h3>Proposal Analysis</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('proposalscore')">📋 Copy</button><button class="btn btn-sm btn-secondary" onclick="downloadOutput('proposalscore','proposal-analysis')">⬇️ Download</button></div></div>
+        <div class="output-text" id="output-text-proposalscore"></div>
+        <div class="word-count" id="wc-proposalscore"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTRACT -->
+  <div class="page" id="page-contract">
+    <div class="tool-container">
+      <div class="tool-header"><h2>📄 Client Contract Maker</h2><p>Generate professional contracts in seconds</p></div>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group"><label>Your Name</label><input type="text" id="ct-yourname" placeholder="Your full name"/></div>
+          <div class="form-group"><label>Client Name</label><input type="text" id="ct-clientname" placeholder="Client full name or company"/></div>
+        </div>
+        <div class="form-group"><label>Project Name</label><input type="text" id="ct-project" placeholder="e.g. E-commerce Website Development"/></div>
+        <div class="form-group"><label>Project Scope</label><textarea id="ct-scope" placeholder="Describe what you will deliver..." style="min-height:80px;"></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label>Total Price</label><input type="number" id="ct-price" placeholder="1000"/></div>
+          <div class="form-group"><label>Currency</label><select id="ct-currency"><option>USD</option><option>PKR</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Deadline</label><input type="date" id="ct-deadline"/></div>
+          <div class="form-group"><label>Payment Terms</label><input type="text" id="ct-payment" placeholder="50% upfront, 50% on delivery"/></div>
+        </div>
+        <div class="form-group"><label>Revision Policy</label><input type="text" id="ct-revisions" placeholder="e.g. 3 revisions included"/></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="generateTool('contract')">⚡ Generate Contract</button><button class="btn btn-secondary" onclick="clearForm('contract')">🗑️ Clear</button></div>
+      </div>
+      <div class="loading" id="loading-contract"><div class="spinner"></div><p style="color:var(--text2);">Drafting your contract...</p></div>
+      <div class="output-card" id="output-contract">
+        <div class="output-header"><h3>Your Contract</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('contract')">📋 Copy</button><button class="btn btn-sm btn-secondary" onclick="downloadOutput('contract','contract')">⬇️ Download</button><button class="btn btn-sm btn-secondary" onclick="printOutput('contract')">🖨️ Print</button></div></div>
+        <div class="output-text" id="output-text-contract"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVOICE -->
+  <div class="page" id="page-invoice">
+    <div class="tool-container">
+      <div class="tool-header"><h2>🧾 Invoice Generator</h2><p>Create professional invoices in PKR or USD</p></div>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group"><label>Your Name / Business</label><input type="text" id="inv-yourname" placeholder="Your name or business name"/></div>
+          <div class="form-group"><label>Client Name</label><input type="text" id="inv-client" placeholder="Client name"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Invoice Number</label><input type="text" id="inv-num" placeholder="INV-001"/></div>
+          <div class="form-group"><label>Currency</label><select id="inv-currency"><option>USD</option><option>PKR</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Issue Date</label><input type="date" id="inv-issue"/></div>
+          <div class="form-group"><label>Due Date</label><input type="date" id="inv-due"/></div>
+        </div>
+        <div class="form-group">
+          <label>Services</label>
+          <div class="invoice-items" id="invoice-items">
+            <div class="invoice-item">
+              <input type="text" placeholder="Service description"/>
+              <input type="number" placeholder="Qty"/>
+              <input type="number" placeholder="Rate"/>
+              <button class="remove-item" onclick="removeItem(this)">×</button>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="addInvoiceItem()" style="margin-top:8px;">+ Add Item</button>
+        </div>
+        <div class="form-group"><label>Payment Method</label><input type="text" id="inv-payment" placeholder="Bank transfer, JazzCash, PayPal..."/></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="generateInvoice()">⚡ Generate Invoice</button><button class="btn btn-secondary" onclick="clearForm('invoice')">🗑️ Clear</button></div>
+      </div>
+      <div class="output-card" id="output-invoice">
+        <div class="output-header"><h3>Your Invoice</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('invoice')">📋 Copy</button><button class="btn btn-sm btn-secondary" onclick="printOutput('invoice')">🖨️ Print</button><button class="btn btn-sm btn-secondary" onclick="downloadOutput('invoice','invoice')">⬇️ Download</button></div></div>
+        <div class="output-text" id="output-text-invoice"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCOPE -->
+  <div class="page" id="page-scope">
+    <div class="tool-container">
+      <div class="tool-header"><h2>📋 Project Scope Writer</h2><p>Define clear deliverables and avoid scope creep</p></div>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group"><label>Project Type</label><input type="text" id="sc-type" placeholder="Website, Mobile App, Logo..."/></div>
+          <div class="form-group"><label>Tech Stack</label><input type="text" id="sc-tech" placeholder="React, Node.js, MySQL..."/></div>
+        </div>
+        <div class="form-group"><label>Client Requirements</label><textarea id="sc-requirements" placeholder="What does the client want?" style="min-height:100px;"></textarea></div>
+        <div class="form-group"><label>Deliverables</label><textarea id="sc-deliverables" placeholder="List what you will deliver..." style="min-height:80px;"></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label>Timeline</label><input type="text" id="sc-timeline" placeholder="e.g. 4 weeks"/></div>
+          <div class="form-group"><label>Not Included</label><input type="text" id="sc-exclusions" placeholder="Content writing, hosting..."/></div>
+        </div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="generateTool('scope')">⚡ Generate Scope</button><button class="btn btn-secondary" onclick="clearForm('scope')">🗑️ Clear</button></div>
+      </div>
+      <div class="loading" id="loading-scope"><div class="spinner"></div><p style="color:var(--text2);">Writing project scope...</p></div>
+      <div class="output-card" id="output-scope">
+        <div class="output-header"><h3>Project Scope Document</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('scope')">📋 Copy</button><button class="btn btn-sm btn-secondary" onclick="downloadOutput('scope','project-scope')">⬇️ Download</button></div></div>
+        <div class="output-text" id="output-text-scope"></div>
+        <div class="word-count" id="wc-scope"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BID CALC -->
+  <div class="page" id="page-bidcalc">
+    <div class="tool-container">
+      <div class="tool-header"><h2>💰 Bid Price Calculator</h2><p>Calculate the perfect bid price for any project</p></div>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group"><label>Project Type</label><input type="text" id="bc-type" placeholder="Website, Mobile App..."/></div>
+          <div class="form-group"><label>Estimated Hours</label><input type="number" id="bc-hours" placeholder="40"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Your Hourly Rate (USD)</label><input type="number" id="bc-rate" placeholder="25"/></div>
+          <div class="form-group"><label>Complexity</label><select id="bc-complexity"><option>Low</option><option>Medium</option><option>High</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Platform Fee %</label><input type="number" id="bc-fee" placeholder="20"/></div>
+          <div class="form-group"><label>Profit Margin %</label><input type="number" id="bc-margin" placeholder="20"/></div>
+        </div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="calculateBid()">⚡ Calculate Bid</button><button class="btn btn-secondary" onclick="clearForm('bidcalc')">🗑️ Clear</button></div>
+      </div>
+      <div class="output-card" id="output-bidcalc">
+        <div class="output-header"><h3>Bid Breakdown</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('bidcalc')">📋 Copy</button></div></div>
+        <div class="output-text" id="output-text-bidcalc"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RATE CALC -->
+  <div class="page" id="page-ratecalc">
+    <div class="tool-container">
+      <div class="tool-header"><h2>📊 Freelance Rate Calculator</h2><p>Find out exactly what you should charge</p></div>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group"><label>Monthly Expenses (PKR)</label><input type="number" id="rc-expenses" placeholder="50000"/></div>
+          <div class="form-group"><label>Desired Monthly Profit (PKR)</label><input type="number" id="rc-profit" placeholder="100000"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Working Hours/Month</label><input type="number" id="rc-hours" placeholder="160"/></div>
+          <div class="form-group"><label>Platform Fee %</label><input type="number" id="rc-fee" placeholder="20"/></div>
+        </div>
+        <div class="form-group"><label>USD to PKR Rate</label><input type="number" id="rc-usdrate" placeholder="280"/></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="calculateRate()">⚡ Calculate Rate</button><button class="btn btn-secondary" onclick="clearForm('ratecalc')">🗑️ Clear</button></div>
+      </div>
+      <div class="output-card" id="output-ratecalc">
+        <div class="output-header"><h3>Your Rate Analysis</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('ratecalc')">📋 Copy</button></div></div>
+        <div class="output-text" id="output-text-ratecalc"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BIO -->
+  <div class="page" id="page-bio">
+    <div class="tool-container">
+      <div class="tool-header"><h2>👤 Portfolio Bio Writer</h2><p>Create a bio that attracts your ideal clients</p></div>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group"><label>Full Name</label><input type="text" id="bi-name" placeholder="Your full name"/></div>
+          <div class="form-group"><label>Years of Experience</label><input type="number" id="bi-exp" placeholder="5"/></div>
+        </div>
+        <div class="form-group"><label>Your Skills</label><input type="text" id="bi-skills" placeholder="React, Python, UI/UX Design..."/></div>
+        <div class="form-group"><label>Top 3 Projects</label><textarea id="bi-projects" placeholder="Briefly describe your best work..." style="min-height:80px;"></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label>Target Client Type</label><input type="text" id="bi-target" placeholder="SaaS startups, E-commerce brands..."/></div>
+          <div class="form-group"><label>Tone</label><select id="bi-tone"><option>Professional</option><option>Creative</option><option>Bold</option></select></div>
+        </div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="generateTool('bio')">⚡ Generate Bio</button><button class="btn btn-secondary" onclick="clearForm('bio')">🗑️ Clear</button></div>
+      </div>
+      <div class="loading" id="loading-bio"><div class="spinner"></div><p style="color:var(--text2);">Writing your bio...</p></div>
+      <div class="output-card" id="output-bio">
+        <div class="output-header"><h3>Your Portfolio Bio</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('bio')">📋 Copy</button><button class="btn btn-sm btn-secondary" onclick="downloadOutput('bio','portfolio-bio')">⬇️ Download</button><button class="btn btn-sm btn-secondary" onclick="addFav('bio')">⭐ Save</button></div></div>
+        <div class="output-text" id="output-text-bio"></div>
+        <div class="word-count" id="wc-bio"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LINKEDIN -->
+  <div class="page" id="page-linkedin">
+    <div class="tool-container">
+      <div class="tool-header"><h2>💼 LinkedIn Headline &amp; Summary Generator</h2><p>Get noticed by recruiters and clients</p></div>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group"><label>Current Role</label><input type="text" id="li-role" placeholder="Full Stack Developer..."/></div>
+          <div class="form-group"><label>Years of Experience</label><input type="number" id="li-exp" placeholder="5"/></div>
+        </div>
+        <div class="form-group"><label>Top 3 Skills</label><input type="text" id="li-skills" placeholder="React, Node.js, AWS..."/></div>
+        <div class="form-group"><label>Target Clients</label><input type="text" id="li-target" placeholder="Tech startups, SaaS companies..."/></div>
+        <div class="form-group"><label>Biggest Achievement</label><textarea id="li-achievement" placeholder="e.g. Built an app with 50k users..." style="min-height:80px;"></textarea></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="generateTool('linkedin')">⚡ Generate LinkedIn Content</button><button class="btn btn-secondary" onclick="clearForm('linkedin')">🗑️ Clear</button></div>
+      </div>
+      <div class="loading" id="loading-linkedin"><div class="spinner"></div><p style="color:var(--text2);">Crafting your LinkedIn profile...</p></div>
+      <div class="output-card" id="output-linkedin">
+        <div class="output-header"><h3>Your LinkedIn Content</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('linkedin')">📋 Copy</button><button class="btn btn-sm btn-secondary" onclick="downloadOutput('linkedin','linkedin-content')">⬇️ Download</button></div></div>
+        <div class="output-text" id="output-text-linkedin"></div>
+        <div class="word-count" id="wc-linkedin"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NICHE -->
+  <div class="page" id="page-niche">
+    <div class="tool-container">
+      <div class="tool-header"><h2>🎯 Niche Finder Tool</h2><p>Discover your most profitable freelancing niche</p></div>
+      <div class="form-card">
+        <div class="form-group"><label>Your Current Skills</label><input type="text" id="nf-skills" placeholder="Python, Photoshop, WordPress, SEO..."/></div>
+        <div class="form-row">
+          <div class="form-group"><label>Years of Experience</label><input type="number" id="nf-exp" placeholder="3"/></div>
+          <div class="form-group"><label>Monthly Income Goal (USD)</label><input type="number" id="nf-goal" placeholder="2000"/></div>
+        </div>
+        <div class="form-group"><label>Your Interests</label><textarea id="nf-interests" placeholder="What topics do you enjoy working on?" style="min-height:80px;"></textarea></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="generateTool('niche')">⚡ Find My Niche</button><button class="btn btn-secondary" onclick="clearForm('niche')">🗑️ Clear</button></div>
+      </div>
+      <div class="loading" id="loading-niche"><div class="spinner"></div><p style="color:var(--text2);">Analyzing your profile...</p></div>
+      <div class="output-card" id="output-niche">
+        <div class="output-header"><h3>Your Best Niches</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('niche')">📋 Copy</button><button class="btn btn-sm btn-secondary" onclick="downloadOutput('niche','niches')">⬇️ Download</button></div></div>
+        <div class="output-text" id="output-text-niche"></div>
+        <div class="word-count" id="wc-niche"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOLLOW UP -->
+  <div class="page" id="page-followup">
+    <div class="tool-container">
+      <div class="tool-header"><h2>📧 Client Follow-up Email Writer</h2><p>Write follow-up emails that get responses</p></div>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group"><label>Client Name</label><input type="text" id="fu-client" placeholder="John Smith"/></div>
+          <div class="form-group"><label>Project Name</label><input type="text" id="fu-project" placeholder="Website Redesign"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Days Since Last Contact</label><input type="number" id="fu-days" placeholder="7"/></div>
+          <div class="form-group"><label>Tone</label><select id="fu-tone"><option>Professional</option><option>Friendly</option><option>Urgent</option></select></div>
+        </div>
+        <div class="form-group"><label>Current Status</label><textarea id="fu-status" placeholder="What's the current state?" style="min-height:80px;"></textarea></div>
+        <div class="form-group"><label>What You Need from Client</label><input type="text" id="fu-need" placeholder="Feedback, payment, content, approval..."/></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="generateTool('followup')">⚡ Write Email</button><button class="btn btn-secondary" onclick="clearForm('followup')">🗑️ Clear</button></div>
+      </div>
+      <div class="loading" id="loading-followup"><div class="spinner"></div><p style="color:var(--text2);">Writing your email...</p></div>
+      <div class="output-card" id="output-followup">
+        <div class="output-header"><h3>Your Follow-up Email</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('followup')">📋 Copy</button><button class="btn btn-sm btn-secondary" onclick="downloadOutput('followup','followup-email')">⬇️ Download</button></div></div>
+        <div class="output-text" id="output-text-followup"></div>
+        <div class="word-count" id="wc-followup"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVIEW -->
+  <div class="page" id="page-review">
+    <div class="tool-container">
+      <div class="tool-header"><h2>💬 Client Review Responder</h2><p>Respond professionally to any client review</p></div>
+      <div class="form-card">
+        <div class="form-group"><label>Review Text</label><textarea id="rv-review" placeholder="Paste the client review here..." style="min-height:120px;"></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label>Review Type</label><select id="rv-type"><option>Positive</option><option>Negative</option><option>Mixed</option></select></div>
+          <div class="form-group"><label>Your Name</label><input type="text" id="rv-name" placeholder="Your name"/></div>
+        </div>
+        <div class="form-group"><label>Business Name (optional)</label><input type="text" id="rv-business" placeholder="Your business or gig name"/></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="generateTool('review')">⚡ Write Response</button><button class="btn btn-secondary" onclick="clearForm('review')">🗑️ Clear</button></div>
+      </div>
+      <div class="loading" id="loading-review"><div class="spinner"></div><p style="color:var(--text2);">Crafting your response...</p></div>
+      <div class="output-card" id="output-review">
+        <div class="output-header"><h3>Your Response</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('review')">📋 Copy</button><button class="btn btn-sm btn-secondary" onclick="downloadOutput('review','review-response')">⬇️ Download</button></div></div>
+        <div class="output-text" id="output-text-review"></div>
+        <div class="word-count" id="wc-review"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REJECTION -->
+  <div class="page" id="page-rejection">
+    <div class="tool-container">
+      <div class="tool-header"><h2>🔄 Project Rejection Handler</h2><p>Turn rejections into future opportunities</p></div>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group"><label>Project Type</label><input type="text" id="rj-type" placeholder="Web development, Design..."/></div>
+          <div class="form-group"><label>Client Relationship</label><select id="rj-relation"><option>New Client</option><option>Returning Client</option></select></div>
+        </div>
+        <div class="form-group"><label>Rejection Reason</label><input type="text" id="rj-reason" placeholder="Price too high, went with another freelancer..."/></div>
+        <div class="form-group"><label>Client Feedback</label><textarea id="rj-feedback" placeholder="What did the client say?" style="min-height:80px;"></textarea></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="generateTool('rejection')">⚡ Handle Rejection</button><button class="btn btn-secondary" onclick="clearForm('rejection')">🗑️ Clear</button></div>
+      </div>
+      <div class="loading" id="loading-rejection"><div class="spinner"></div><p style="color:var(--text2);">Preparing your response...</p></div>
+      <div class="output-card" id="output-rejection">
+        <div class="output-header"><h3>Rejection Response + Tips</h3><div class="output-actions"><button class="btn btn-sm btn-secondary" onclick="copyOutput('rejection')">📋 Copy</button><button class="btn btn-sm btn-secondary" onclick="downloadOutput('rejection','rejection-response')">⬇️ Download</button></div></div>
+        <div class="output-text" id="output-text-rejection"></div>
+        <div class="word-count" id="wc-rejection"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="page" id="page-history">
+    <div class="topbar" style="margin-bottom:20px;">
+      <div><h2 style="font-size:22px;">📚 History</h2><p style="color:var(--text2);font-size:14px;margin-top:2px;">Your last 20 generated outputs</p></div>
+      <button class="btn btn-secondary btn-sm" onclick="clearHistory()">🗑️ Clear All</button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- FAVORITES -->
+  <div class="page" id="page-favorites">
+    <div class="topbar" style="margin-bottom:20px;">
+      <div><h2 style="font-size:22px;">⭐ Favorites</h2><p style="color:var(--text2);font-size:14px;margin-top:2px;">Your saved outputs</p></div>
+      <button class="btn btn-secondary btn-sm" onclick="clearFavorites()">🗑️ Clear All</button>
+    </div>
+    <div id="favorites-list"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div style="max-width:600px;">
+      <h2 style="font-size:22px;margin-bottom:24px;">⚙️ Settings</h2>
+      <div class="settings-section">
+        <h3>🔑 Groq API Key</h3>
+        <p style="font-size:14px;color:var(--text2);">Get your free key at <a href="https://console.groq.com/keys" target="_blank">console.groq.com/keys</a></p>
+        <div class="api-key-row">
+          <input type="password" id="apiKeyInput" placeholder="gsk_...your groq api key..."/>
+          <button class="btn btn-secondary btn-sm" onclick="toggleKeyVisibility()">👁️</button>
+          <button class="btn btn-primary btn-sm" onclick="saveApiKey()">Save</button>
+        </div>
+        <p style="font-size:12px;margin-top:8px;" id="apiKeyStatus"></p>
+      </div>
+      <div class="settings-section">
+        <h3>🎨 Appearance</h3>
+        <div class="setting-row">
+          <div class="setting-info"><h4>Dark Mode</h4><p>Toggle dark/light theme</p></div>
+          <label class="toggle"><input type="checkbox" id="themeToggle" onchange="toggleTheme()"/><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>🗑️ Data Management</h3>
+        <div class="setting-row">
+          <div class="setting-info"><h4>Clear History</h4><p>Delete all saved outputs</p></div>
+          <button class="btn btn-secondary btn-sm" onclick="clearHistory()">Clear</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><h4>Clear Favorites</h4><p>Remove all starred items</p></div>
+          <button class="btn btn-secondary btn-sm" onclick="clearFavorites()">Clear</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><h4>Clear API Key</h4><p>Remove saved API key</p></div>
+          <button class="btn btn-secondary btn-sm" onclick="clearApiKey()">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script>
+let GROQ_KEY = localStorage.getItem('fk_groq_key') || '';
+let fkHistory = JSON.parse(localStorage.getItem('fk_history') || '[]');
+let fkFavs = JSON.parse(localStorage.getItem('fk_favs') || '[]');
+
+// INIT
+window.onload = () => {
+  const theme = localStorage.getItem('fk_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  updateThemeUI(theme);
+  const today = new Date().toISOString().split('T')[0];
+  const issueEl = document.getElementById('inv-issue');
+  if(issueEl) issueEl.value = today;
+  if(document.getElementById('apiKeyInput')) {
+    document.getElementById('apiKeyInput').value = GROQ_KEY;
+    updateKeyStatus();
+  }
+};
+
+// NAV
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelector('[data-page="'+p+'"]')?.classList.add('active');
+  if(p==='history') renderHistory();
+  if(p==='favorites') renderFavs();
+  closeSidebar();
+  window.scrollTo(0,0);
+}
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('show'); }
+function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
+
+// THEME
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  localStorage.setItem('fk_theme',next);
+  updateThemeUI(next);
+}
+function updateThemeUI(theme){
+  const btn = document.getElementById('themeBtn');
+  if(btn) btn.textContent = theme==='dark'?'☀️ Light':'🌙 Dark';
+  const tog = document.getElementById('themeToggle');
+  if(tog) tog.checked = theme==='dark';
+}
+
+// API
+async function callGroq(sys, usr){
+  if(!GROQ_KEY){ showToast('⚠️ Add your Groq API key in Settings first!','error'); showPage('settings'); throw new Error('no key'); }
+  const r = await fetch('https://api.groq.com/openai/v1/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
+    body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:2048,messages:[{role:'system',content:sys},{role:'user',content:usr}]})
+  });
+  if(!r.ok){ const e=await r.json(); throw new Error(e.error?.message||'API Error'); }
+  const d=await r.json();
+  return d.choices[0].message.content;
+}
+
+// TOOL CONFIGS
+const T = {
+  upwork:{sys:'You are an expert Upwork proposal writer. Write highly effective personalized proposals that win jobs.',usr:()=>`Write a complete Upwork proposal:\nJob: ${v('uw-title')}\nDescription: ${v('uw-desc')}\nSkills: ${v('uw-skills')}\nExperience: ${v('uw-exp')} years\nTone: ${v('uw-tone')}\n\nWrite a complete ready-to-send proposal with strong opening, relevant experience, approach, and call to action.`},
+  fiverr:{sys:'You are a Fiverr SEO expert. Create gig descriptions that rank high and convert visitors.',usr:()=>`Create a Fiverr gig:\nCategory: ${v('fv-category')}\nSkills: ${v('fv-skills')}\nLevel: ${v('fv-level')}\nPrice: ${v('fv-price')}\nUSP: ${v('fv-usp')}\n\nProvide: Gig Title, Full Description, 5 FAQs, 10 tags.`},
+  coldpitch:{sys:'You are a sales expert for freelancers. Write compelling cold pitches that get responses.',usr:()=>`Write a cold pitch:\nIndustry: ${v('cp-industry')}\nCompany Size: ${v('cp-size')}\nService: ${v('cp-service')}\nBest Result: ${v('cp-result')}\nPlatform: ${v('cp-platform')}\n\nWrite a complete personalized pitch ready to send.`},
+  proposalscore:{sys:'You are a senior proposal coach for freelancers. Analyze proposals critically.',usr:()=>`Analyze this proposal for a ${v('ps-jobtype')} job:\n\n${v('ps-proposal')}\n\nProvide: 1) Score (X/10) 2) Strengths 3) Weaknesses 4) Improvements 5) Fully rewritten version`},
+  contract:{sys:'You are a legal document specialist for freelancers. Create professional contracts.',usr:()=>`Create a contract:\nFreelancer: ${v('ct-yourname')}\nClient: ${v('ct-clientname')}\nProject: ${v('ct-project')}\nScope: ${v('ct-scope')}\nPrice: ${v('ct-price')} ${v('ct-currency')}\nDeadline: ${v('ct-deadline')}\nPayment: ${v('ct-payment')}\nRevisions: ${v('ct-revisions')}\n\nCreate a complete professional contract.`},
+  scope:{sys:'You are a project management expert. Create clear scope documents that prevent scope creep.',usr:()=>`Create scope document:\nType: ${v('sc-type')}\nTech: ${v('sc-tech')}\nRequirements: ${v('sc-requirements')}\nDeliverables: ${v('sc-deliverables')}\nTimeline: ${v('sc-timeline')}\nExclusions: ${v('sc-exclusions')}\n\nCreate detailed professional scope of work.`},
+  bio:{sys:'You are a copywriter specializing in freelancer profiles. Write bios that attract ideal clients.',usr:()=>`Write portfolio bio:\nName: ${v('bi-name')}\nExperience: ${v('bi-exp')} years\nSkills: ${v('bi-skills')}\nProjects: ${v('bi-projects')}\nTarget: ${v('bi-target')}\nTone: ${v('bi-tone')}\n\nProvide: Short Bio (150 words), Long Bio (300 words), LinkedIn Summary.`},
+  linkedin:{sys:'You are a LinkedIn optimization expert for freelancers.',usr:()=>`Create LinkedIn content:\nRole: ${v('li-role')}\nExperience: ${v('li-exp')} years\nSkills: ${v('li-skills')}\nTarget: ${v('li-target')}\nAchievement: ${v('li-achievement')}\n\nProvide: 5 Headline Options, Full Summary, Connection Request Message.`},
+  niche:{sys:'You are a freelancing business strategist. Expert in market demands and profitability.',usr:()=>`Find best niches:\nSkills: ${v('nf-skills')}\nExperience: ${v('nf-exp')} years\nInterests: ${v('nf-interests')}\nGoal: $${v('nf-goal')}/month\n\nTop 5 niches with: Demand Score, Competition, Avg Rate, Getting Started tips.`},
+  followup:{sys:'You are a client communication expert. Write follow-up emails that get responses.',usr:()=>`Write follow-up email:\nClient: ${v('fu-client')}\nProject: ${v('fu-project')}\nDays since contact: ${v('fu-days')}\nStatus: ${v('fu-status')}\nNeed: ${v('fu-need')}\nTone: ${v('fu-tone')}\n\nWrite complete email with subject line.`},
+  review:{sys:'You are a reputation management expert for freelancers.',usr:()=>`Write response to this ${v('rv-type')} review:\n\n"${v('rv-review')}"\n\nFreelancer: ${v('rv-name')}\nBusiness: ${v('rv-business')}\n\nWrite professional genuine response.`},
+  rejection:{sys:'You are a freelance business coach. Turn rejections into opportunities.',usr:()=>`Handle rejection:\nType: ${v('rj-type')}\nRelationship: ${v('rj-relation')}\nReason: ${v('rj-reason')}\nFeedback: ${v('rj-feedback')}\n\nProvide: 1) Professional reply 2) What to improve 3) Next steps`},
+};
+
+async function generateTool(tool){
+  const cfg = T[tool];
+  const loading = document.getElementById('loading-'+tool);
+  const output = document.getElementById('output-'+tool);
+  loading.classList.add('show');
+  output.classList.remove('show');
+  try{
+    const result = await callGroq(cfg.sys, cfg.usr());
+    document.getElementById('output-text-'+tool).textContent = result;
+    const wc = document.getElementById('wc-'+tool);
+    if(wc) wc.textContent = result.split(/\s+/).filter(Boolean).length + ' words';
+    output.classList.add('show');
+    output.scrollIntoView({behavior:'smooth',block:'nearest'});
+    saveHistory(tool, result);
+    showToast('✅ Generated!','success');
+  }catch(e){
+    if(e.message!=='no key') showToast('❌ '+e.message,'error');
+  }finally{
+    loading.classList.remove('show');
+  }
+}
+
+// INVOICE
+function addInvoiceItem(){
+  const c = document.getElementById('invoice-items');
+  const d = document.createElement('div');
+  d.className = 'invoice-item';
+  d.innerHTML = '<input type="text" placeholder="Service description"/><input type="number" placeholder="Qty"/><input type="number" placeholder="Rate"/><button class="remove-item" onclick="removeItem(this)">×</button>';
+  c.appendChild(d);
+}
+function removeItem(btn){ btn.parentElement.remove(); }
+function generateInvoice(){
+  const cur = v('inv-currency');
+  const items = document.querySelectorAll('.invoice-item');
+  let rows='', total=0;
+  items.forEach(item=>{
+    const ins = item.querySelectorAll('input');
+    const desc=ins[0].value||'Service', qty=parseFloat(ins[1].value)||1, rate=parseFloat(ins[2].value)||0, sub=qty*rate;
+    total+=sub;
+    rows+=`  ${desc.substring(0,28).padEnd(28)} ${String(qty).padStart(3)}x  ${cur} ${sub.toLocaleString()}\n`;
+  });
+  const inv = `================================================
+                    INVOICE
+================================================
+From:       ${v('inv-yourname')}
+To:         ${v('inv-client')}
+Invoice #:  ${v('inv-num')}
+Date:       ${v('inv-issue')}
+Due Date:   ${v('inv-due')}
+------------------------------------------------
+SERVICES:
+${rows}------------------------------------------------
+TOTAL:      ${cur} ${total.toLocaleString()}
+------------------------------------------------
+Payment:    ${v('inv-payment')}
+================================================
+            Thank you for your business!
+================================================`;
+  document.getElementById('output-text-invoice').textContent=inv;
+  document.getElementById('output-invoice').classList.add('show');
+  showToast('✅ Invoice ready!','success');
+}
+
+// BID CALC
+function calculateBid(){
+  const h=parseFloat(v('bc-hours'))||0, r=parseFloat(v('bc-rate'))||0;
+  const fee=parseFloat(v('bc-fee'))||0, margin=parseFloat(v('bc-margin'))||0;
+  const comp=v('bc-complexity'), mul=comp==='Low'?1:comp==='Medium'?1.25:1.5;
+  const base=h*r*mul, withMargin=base*(1+margin/100), withFee=withMargin/(1-fee/100);
+  const result=`BID PRICE BREAKDOWN
+===================
+Project:         ${v('bc-type')}
+Hours:           ${h} hrs
+Rate:            $${r}/hr
+Complexity:      ${comp} (${mul}x)
+
+Base Cost:       $${base.toFixed(2)}
++ Profit (${margin}%):  $${withMargin.toFixed(2)}
++ Fee (${fee}%):     $${withFee.toFixed(2)}
+
+✅ SUGGESTED BID: $${Math.ceil(withFee/10)*10}
+⚠️ MINIMUM BID:   $${Math.ceil(withMargin/10)*10}
+
+TIPS:
+• Rush delivery: bid $${Math.ceil(withFee*1.2/10)*10}
+• Long-term client: bid $${Math.ceil(withFee*0.9/10)*10}
+• Never go below: $${Math.ceil(withMargin/10)*10}`;
+  document.getElementById('output-text-bidcalc').textContent=result;
+  document.getElementById('output-bidcalc').classList.add('show');
+  showToast('✅ Calculated!','success');
+}
+
+// RATE CALC
+function calculateRate(){
+  const exp=parseFloat(v('rc-expenses'))||0, profit=parseFloat(v('rc-profit'))||0;
+  const hrs=parseFloat(v('rc-hours'))||160, fee=parseFloat(v('rc-fee'))||0;
+  const usd=parseFloat(v('rc-usdrate'))||280;
+  const need=exp+profit, minPKR=need/hrs, minFee=minPKR/(1-fee/100), rec=minFee*1.3;
+  const result=`FREELANCE RATE ANALYSIS
+=======================
+Monthly Expenses:  PKR ${exp.toLocaleString()}
+Desired Profit:    PKR ${profit.toLocaleString()}
+Total Needed:      PKR ${need.toLocaleString()}
+Working Hours:     ${hrs} hrs/month
+Platform Fee:      ${fee}%
+
+MINIMUM RATES:
+  PKR: ${Math.ceil(minFee).toLocaleString()} /hr
+  USD: $${(minFee/usd).toFixed(2)} /hr
+
+RECOMMENDED RATES:
+  PKR: ${Math.ceil(rec).toLocaleString()} /hr
+  USD: $${(rec/usd).toFixed(2)} /hr
+
+MONTHLY PROJECTIONS (recommended rate):
+  Full time (${hrs} hrs): PKR ${Math.ceil(rec*hrs).toLocaleString()}
+  Part time (80 hrs):  PKR ${Math.ceil(rec*80).toLocaleString()}
+
+💡 TIP: Raise rate 20% every 3 months`;
+  document.getElementById('output-text-ratecalc').textContent=result;
+  document.getElementById('output-ratecalc').classList.add('show');
+  showToast('✅ Calculated!','success');
+}
+
+// HELPERS
+function v(id){ return document.getElementById(id)?.value||''; }
+function updateCount(el,id){ document.getElementById(id).textContent=el.value.length+' chars'; }
+function clearForm(tool){
+  const p=document.getElementById('page-'+tool);
+  p.querySelectorAll('input,textarea').forEach(el=>el.value='');
+  p.querySelectorAll('select').forEach(el=>el.selectedIndex=0);
+  const out=document.getElementById('output-'+tool);
+  if(out) out.classList.remove('show');
+}
+function copyOutput(tool){
+  const t=document.getElementById('output-text-'+tool)?.textContent;
+  if(!t) return;
+  navigator.clipboard.writeText(t).then(()=>showToast('📋 Copied!','success'));
+}
+function downloadOutput(tool,name){
+  const t=document.getElementById('output-text-'+tool)?.textContent;
+  if(!t) return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));
+  a.download=name+'.txt'; a.click();
+  showToast('⬇️ Downloaded!','success');
+}
+function printOutput(tool){
+  const t=document.getElementById('output-text-'+tool)?.textContent;
+  const w=window.open('','_blank');
+  w.document.write('<pre style="font-family:monospace;padding:30px;font-size:14px;">'+t+'</pre>');
+  w.print();
+}
+
+// TOAST
+function showToast(msg,type='success'){
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className='toast '+type; t.textContent=msg;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+// HISTORY
+function saveHistory(tool,content){
+  fkHistory.unshift({tool,content,date:new Date().toLocaleString(),id:Date.now()});
+  if(fkHistory.length>20) fkHistory.pop();
+  localStorage.setItem('fk_history',JSON.stringify(fkHistory));
+}
+function renderHistory(){
+  const el=document.getElementById('history-list');
+  if(!fkHistory.length){ el.innerHTML='<div class="empty-state"><div class="es-icon">📭</div><h3>No history yet</h3><p>Generated outputs will appear here</p></div>'; return; }
+  el.innerHTML=fkHistory.map(item=>`
+    <div class="history-item">
+      <div class="history-item-header"><span class="history-tool">${item.tool}</span><span class="history-date">${item.date}</span></div>
+      <div class="history-preview">${item.content.substring(0,150)}...</div>
+      <div class="history-actions">
+        <button class="btn btn-sm btn-secondary" onclick="copyText(${item.id})">📋 Copy</button>
+        <button class="btn btn-sm btn-secondary" onclick="dlText(${item.id})">⬇️ Download</button>
+        <button class="btn btn-sm btn-secondary" onclick="favFromHistory(${item.id})">⭐ Save</button>
+        <button class="btn btn-sm btn-secondary" onclick="delHistory(${item.id})">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+function delHistory(id){ fkHistory=fkHistory.filter(h=>h.id!==id); localStorage.setItem('fk_history',JSON.stringify(fkHistory)); renderHistory(); }
+function clearHistory(){ if(confirm('Clear all history?')){ fkHistory=[]; localStorage.setItem('fk_history',JSON.stringify(fkHistory)); renderHistory(); showToast('🗑️ Cleared','success'); }}
+function copyText(id){ const h=fkHistory.find(x=>x.id===id); if(h) navigator.clipboard.writeText(h.content).then(()=>showToast('📋 Copied!','success')); }
+function dlText(id){ const h=fkHistory.find(x=>x.id===id); if(h){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([h.content],{type:'text/plain'})); a.download=h.tool+'.txt'; a.click(); }}
+function favFromHistory(id){ const h=fkHistory.find(x=>x.id===id); if(h){ fkFavs.unshift({...h,id:Date.now()}); localStorage.setItem('fk_favs',JSON.stringify(fkFavs)); showToast('⭐ Saved!','success'); }}
+
+// FAVORITES
+function addFav(tool){
+  const t=document.getElementById('output-text-'+tool)?.textContent;
+  if(!t) return;
+  fkFavs.unshift({tool,content:t,date:new Date().toLocaleString(),id:Date.now()});
+  localStorage.setItem('fk_favs',JSON.stringify(fkFavs));
+  showToast('⭐ Saved to favorites!','success');
+}
+function renderFavs(){
+  const el=document.getElementById('favorites-list');
+  if(!fkFavs.length){ el.innerHTML='<div class="empty-state"><div class="es-icon">⭐</div><h3>No favorites yet</h3><p>Click Save on any output to add here</p></div>'; return; }
+  el.innerHTML=fkFavs.map(item=>`
+    <div class="history-item">
+      <div class="history-item-header"><span class="history-tool">${item.tool}</span><span class="history-date">${item.date}</span></div>
+      <div class="history-preview">${item.content.substring(0,150)}...</div>
+      <div class="history-actions">
+        <button class="btn btn-sm btn-secondary" onclick="copyFav(${item.id})">📋 Copy</button>
+        <button class="btn btn-sm btn-secondary" onclick="dlFav(${item.id})">⬇️ Download</button>
+        <button class="btn btn-sm btn-secondary" onclick="delFav(${item.id})">🗑️ Remove</button>
+      </div>
+    </div>`).join('');
+}
+function copyFav(id){ const f=fkFavs.find(x=>x.id===id); if(f) navigator.clipboard.writeText(f.content).then(()=>showToast('📋 Copied!','success')); }
+function dlFav(id){ const f=fkFavs.find(x=>x.id===id); if(f){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([f.content],{type:'text/plain'})); a.download=f.tool+'.txt'; a.click(); }}
+function delFav(id){ fkFavs=fkFavs.filter(f=>f.id!==id); localStorage.setItem('fk_favs',JSON.stringify(fkFavs)); renderFavs(); }
+function clearFavorites(){ if(confirm('Clear all favorites?')){ fkFavs=[]; localStorage.setItem('fk_favs',JSON.stringify(fkFavs)); renderFavs(); showToast('🗑️ Cleared','success'); }}
+
+// SETTINGS
+function saveApiKey(){
+  const k=document.getElementById('apiKeyInput').value.trim();
+  if(!k){ showToast('❌ Enter a valid key','error'); return; }
+  GROQ_KEY=k; localStorage.setItem('fk_groq_key',k); updateKeyStatus(); showToast('✅ API key saved!','success');
+}
+function updateKeyStatus(){
+  const el=document.getElementById('apiKeyStatus');
+  if(!el) return;
+  if(GROQ_KEY){ el.textContent='✅ API key is set and ready'; el.style.color='var(--green)'; }
+  else{ el.textContent='⚠️ No API key. Add your Groq key above.'; el.style.color='var(--yellow)'; }
+}
+function toggleKeyVisibility(){ const i=document.getElementById('apiKeyInput'); i.type=i.type==='password'?'text':'password'; }
+function clearApiKey(){ GROQ_KEY=''; localStorage.removeItem('fk_groq_key'); document.getElementById('apiKeyInput').value=''; updateKeyStatus(); showToast('🗑️ Key cleared','success'); }
+
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='k'){ e.preventDefault(); showPage('home'); }});
+</script>
+</body>
+</html>
